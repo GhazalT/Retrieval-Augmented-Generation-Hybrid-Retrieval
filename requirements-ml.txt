@@ -1,0 +1,7 @@
+# Optional dependencies for better retrieval and OCR.
+# Install these only if you want semantic dense retrieval and image-only PDF OCR.
+
+sentence-transformers>=3.0.0
+PyMuPDF>=1.24.0
+pytesseract>=0.3.13
+easyocr>=1.7.0

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151d" id="theme-color" />
+    <meta name="description" content="Installable RAG Q&A app for PDFs and SQLite databases." />
+    <title>RAG Q&A Studio</title>
+    <link rel="manifest" href="/static/manifest.webmanifest" />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-card">
+        <div class="brand auth-brand">
+          <div class="brand-mark">R</div>
+          <div>
+            <h1>RAG Q&A Studio</h1>
+            <p>Private workspaces for every user and chat.</p>
+          </div>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button id="show-login" class="active" type="button">Login</button>
+          <button id="show-register" type="button">Register</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label>
+            Email
+            <input id="login-email" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            Password
+            <input id="login-password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit">Login</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <label>
+            Name
+            <input id="register-name" type="text" autocomplete="name" required />
+          </label>
+          <label>
+            Email
+            <input id="register-email" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            Password
+            <input id="register-password" type="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <button type="submit">Create account</button>
+        </form>
+
+        <p id="auth-error" class="auth-error" role="alert"></p>
+      </div>
+    </section>
+
+    <div id="app-frame" class="app-frame hidden">
+      <header class="app-titlebar" aria-label="Application toolbar">
+        <div class="window-dots" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="titlebar-copy">
+          <strong>RAG Q&A Studio</strong>
+          <span id="account-label">Local retrieval app</span>
+        </div>
+        <div class="titlebar-status">
+          <span class="status-dot"></span>
+          <span id="plan-label">Free</span>
+        </div>
+      </header>
+
+      <main class="app-shell">
+        <aside class="sidebar" aria-label="Chats and sources">
+          <div class="brand">
+            <div class="brand-mark">R</div>
+            <div>
+              <h1>RAG Studio</h1>
+              <p id="user-label">Workspace</p>
+            </div>
+          </div>
+
+          <div class="account-actions">
+            <button id="new-chat" type="button">New chat</button>
+            <button id="logout" class="secondary" type="button">Logout</button>
+          </div>
+
+          <div class="plan-card">
+            <div>
+              <strong id="plan-card-title">Free plan</strong>
+              <p id="plan-card-copy">3 isolated chats included.</p>
+            </div>
+            <button id="upgrade" type="button">Upgrade</button>
+          </div>
+
+          <div class="chat-panel">
+            <div class="panel-heading">
+              <h2>Chats</h2>
+              <span id="chat-count">0/3</span>
+            </div>
+            <div id="chat-list" class="chat-list empty">No chats yet.</div>
+          </div>
+
+          <div class="source-metrics" aria-label="Source metrics">
+            <div>
+              <span id="source-count">0</span>
+              <small>Sources</small>
+            </div>
+            <div>
+              <span id="chunk-count">0</span>
+              <small>Chunks</small>
+            </div>
+          </div>
+
+          <div class="upload-actions">
+            <label class="upload-action">
+              <input id="pdf-input" type="file" accept="application/pdf" />
+              <span class="action-icon">PDF</span>
+              <span>
+                <strong>Add PDF</strong>
+                <small>Current chat only</small>
+              </span>
+            </label>
+
+            <label class="upload-action">
+              <input id="db-input" type="file" accept=".db,.sqlite,.sqlite3" />
+              <span class="action-icon">DB</span>
+              <span>
+                <strong>Add SQLite</strong>
+                <small>Current chat only</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="source-panel">
+            <div class="panel-heading">
+              <h2>Current library</h2>
+              <span id="library-state">Empty</span>
+            </div>
+            <div id="sources" class="sources empty">No sources in this chat.</div>
+          </div>
+        </aside>
+
+        <section class="workspace" aria-label="Question answering">
+          <div class="topbar">
+            <div>
+              <span class="eyebrow">Isolated chat</span>
+              <h2 id="active-chat-title">Create or select a chat</h2>
+            </div>
+            <div class="topbar-controls">
+              <div class="mode-switch" aria-label="Retrieval mode">
+                <span class="active">Current chat</span>
+                <span>PDF</span>
+                <span>DB</span>
+              </div>
+              <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode">
+                Light
+              </button>
+              <div id="status" class="status">Ready</div>
+            </div>
+          </div>
+
+          <div id="chat" class="chat">
+            <article class="message assistant">
+              <div class="avatar">AI</div>
+              <div class="bubble">
+                Create a chat, upload PDFs or databases into that chat, then ask questions. Sources never mix across chats.
+              </div>
+            </article>
+          </div>
+
+          <form id="question-form" class="composer">
+            <textarea
+              id="question"
+              dir="auto"
+              rows="1"
+              placeholder="Ask about the sources in this chat..."
+            ></textarea>
+            <button type="submit" aria-label="Ask question">Ask</button>
+          </form>
+        </section>
+
+        <aside class="inspector" aria-label="Evidence">
+          <div class="inspector-header">
+            <div>
+              <span class="eyebrow">Evidence</span>
+              <h2>Retrieved context</h2>
+            </div>
+            <span id="citation-count">0</span>
+          </div>
+
+          <div id="evidence-list" class="evidence-list empty">
+            No citations for the current answer.
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="billing-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="billing-title">
+      <div class="modal-card">
+        <h2 id="billing-title">Upgrade to Premium</h2>
+        <p>Premium unlocks unlimited isolated chats and unlimited questions.</p>
+        <div class="billing-options" role="radiogroup" aria-label="Premium billing interval">
+          <label>
+            <input type="radio" name="billing-interval" value="month" checked />
+            <span>$10 <small>/ month</small></span>
+          </label>
+          <label>
+            <input type="radio" name="billing-interval" value="year" />
+            <span>$30 <small>/ year</small></span>
+          </label>
+        </div>
+        <div id="billing-price" class="billing-price">$10 <span>/ month</span></div>
+        <div class="modal-actions">
+          <button id="activate-premium" type="button">Buy premium</button>
+          <button id="close-billing" class="secondary" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
